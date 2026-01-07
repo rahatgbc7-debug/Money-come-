@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Money Come</title>
+<!-- Icons & Fonts -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lobster&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --primary: #007AFF;
+        --bg-color: #F5F7FA;
+        --white: #ffffff;
+        --text-dark: #1C1C1E;
+        --border-color: #E0E0E0;
+    }
+
+    * { box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+    body {
+        font-family: 'Poppins', sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-dark);
+        margin: 0; padding: 0;
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    /* --- PREMIUM SPLASH SCREEN (NEW) --- */
+    #splash-screen {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: linear-gradient(135deg, #007AFF 0%, #0052cc 100%);
+        z-index: 9999;
+        display: flex; flex-direction: column;
+        justify-content: center; align-items: center;
+        transition: all 0.6s ease-in-out;
+    }
+    
+    .splash-content { text-align: center; color: white; }
+    
+    .splash-icon {
+        font-size: 80px; margin-bottom: 20px;
+        animation: floatIcon 3s ease-in-out infinite;
+        text-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+    
+    .splash-title {
+        font-family: 'Lobster', cursive; font-size: 42px;
+        margin-bottom: 30px; letter-spacing: 1px;
+        animation: fadeIn 1.5s ease-out;
+    }
+
+    .loader-bar {
+        width: 200px; height: 6px; background: rgba(255,255,255,0.3);
+        border-radius: 10px; overflow: hidden; position: relative;
+        margin: 0 auto;
+    }
+    
+    .loader-fill {
+        width: 0%; height: 100%; background: #fff;
+        border-radius: 10px;
+        animation: fillBar 2.5s ease-in-out forwards;
+        box-shadow: 0 0 10px rgba(255,255,255,0.8);
+    }
+
+    @keyframes floatIcon {
+        0% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-20px) rotate(5deg); }
+        100% { transform: translateY(0px) rotate(0deg); }
+    }
+
+    @keyframes fillBar {
+        0% { width: 0%; }
+        100% { width: 100%; }
+    }
+
+    /* --- AUTH SCREEN --- */
+    #auth-screen {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        display: flex; flex-direction: column; 
+        justify-content: center; align-items: center; padding: 25px;
+        z-index: 2000;
+        background: linear-gradient(180deg, #5474F5 0%, #F5F7FA 40%, #FFFFFF 100%);
+    }
+    .auth-card {
+        background: white; padding: 30px; border-radius: 25px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1); text-align: center;
+        width: 100%; max-width: 350px;
+    }
+    .auth-tabs { display: flex; background: #F5F7FA; padding: 5px; border-radius: 30px; margin-bottom: 25px; border: 1px solid #eee; }
+    .tab-btn { flex: 1; padding: 12px; font-weight: 600; font-size: 14px; border-radius: 25px; cursor: pointer; color: #888; }
+    .tab-btn.active { background: var(--primary); color: white; }
+    .input-box { width: 100%; padding: 15px; background: #F5F7FA; border: 1px solid #E1E1E1; border-radius: 12px; margin-bottom: 15px; }
+    .btn-main { width: 100%; padding: 15px; background: #007AFF; color: white; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; }
+
+    /* --- MAIN APP --- */
+    #app-container {
+        display: none; height: 100vh; flex-direction: column; 
+        background: #F8F9FB; overflow-y: auto; padding-bottom: 90px;
+    }
+
+    .top-nav {
+        background: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.02); position: sticky; top: 0; z-index: 99;
+    }
+    .app-title { font-family: 'Lobster', cursive; font-size: 22px; color: #333; }
+
+    .page-section { display: none; padding: 20px; animation: fadeIn 0.3s; }
+    .page-section.active { display: block; }
+
+    /* HOME */
+    .user-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+    .stat-card { background: white; padding: 15px; border-radius: 18px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
+    .sc-val { font-size: 20px; font-weight: 800; color: #333; }
+    
+    .video-btn {
+        background: linear-gradient(135deg, #ff4757, #ff6b81); color: white; padding: 15px;
+        border-radius: 15px; display: flex; justify-content: space-between; align-items: center;
+        box-shadow: 0 8px 20px rgba(255, 71, 87, 0.3); margin-bottom: 20px; cursor: pointer; transition: transform 0.1s;
+    }
+    .video-btn:active { transform: scale(0.98); opacity: 0.9; }
+    .refer-banner {
+        background: linear-gradient(135deg, #007AFF, #0052cc); padding: 20px;
+        border-radius: 18px; color: white; position: relative; overflow: hidden;
+    }
+
+    /* EARN (Tasks) */
+    .task-item {
+        background: white; padding: 12px 15px; border-radius: 12px;
+        display: flex; align-items: center; justify-content: space-between;
+        margin-bottom: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    }
+    .ti-left { display: flex; align-items: center; gap: 12px; }
+    .ti-icon { 
+        width: 40px; height: 40px; border-radius: 10px; 
+        display: flex; align-items: center; justify-content: center;
+        color: white; font-size: 18px;
+    }
+    .ti-info b { font-size: 14px; display: block; color: #333; }
+    .ti-info span { font-size: 11px; color: #888; }
+    .ti-btn {
+        background: #F0F4F8; color: var(--primary); border: none;
+        padding: 8px 18px; border-radius: 20px; font-size: 12px; font-weight: 700;
+    }
+
+    /* WALLET */
+    .wallet-container { background: white; border-radius: 20px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
+    .w-tabs { display: flex; border-bottom: 1px solid #eee; margin-bottom: 20px; }
+    .w-tab { flex: 1; text-align: center; padding: 15px; font-size: 14px; font-weight: 600; color: #888; cursor: pointer; position: relative; }
+    .w-tab.active { color: #007AFF; }
+    .w-tab.active::after { content: ''; position: absolute; bottom: -1px; left: 0; width: 100%; height: 2px; background: #007AFF; }
+
+    .method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; }
+    .method-card {
+        border: 1px solid #eee; border-radius: 15px; padding: 15px;
+        text-align: center; cursor: pointer; transition: 0.2s; background: #fff;
+    }
+    .method-card.active { border-color: #007AFF; background: #F0F7FF; }
+    
+    .m-icon { 
+        width: 40px; height: 40px; margin: 0 auto 10px; border-radius: 8px;
+        display: flex; align-items: center; justify-content: center; color: white; font-size: 20px;
+    }
+    .bkash-bg { background: #E2136E; }
+    .nagad-bg { background: #EC1D25; }
+    .rocket-bg { background: #8C19FF; }
+
+    .input-label { font-size: 13px; font-weight: 600; color: #444; margin-bottom: 8px; display: block; }
+    .wallet-input {
+        width: 100%; padding: 15px; border: 1px solid #eee; border-radius: 30px;
+        background: #fff; margin-bottom: 20px; outline: none;
+    }
+    .wallet-input:focus { border-color: #007AFF; }
+    
+    .confirm-btn {
+        width: 100%; background: #5856D6; color: white; padding: 15px;
+        border: none; border-radius: 30px; font-size: 16px; font-weight: 600;
+        box-shadow: 0 5px 15px rgba(88, 86, 214, 0.3); margin-top: 10px;
+    }
+
+    /* REFER PAGE STYLES */
+    .ref-header-banner {
+        background: linear-gradient(135deg, #4A89FF, #5C52D8);
+        border-radius: 15px; padding: 25px; color: white; text-align: center;
+        margin-bottom: 20px; position: relative; overflow: hidden;
+    }
+    .ref-bg-circle { position: absolute; right: -20px; bottom: -20px; width: 100px; height: 100px; border: 10px solid rgba(255,255,255,0.1); border-radius: 50%; }
+    .ref-card-white { background: white; border-radius: 15px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.02); margin-bottom: 20px; }
+    
+    .ref-link-wrapper {
+        background: #F5F7FA; border-radius: 50px; padding: 5px 5px 5px 20px;
+        display: flex; align-items: center; justify-content: space-between; margin: 15px 0 20px 0;
+    }
+    .ref-input { border: none; background: transparent; width: 100%; font-size: 12px; color: #666; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .btn-copy { background: #4A89FF; color: white; border: none; padding: 8px 20px; border-radius: 30px; font-weight: 600; font-size: 12px; }
+    
+    .social-share-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .s-btn { border: none; color: white; padding: 10px; border-radius: 30px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .s-wa { background: #25D366; } .s-tg { background: #0088cc; } .s-fb { background: #1877F2; }
+
+    .step-list { margin-top: 10px; }
+    .step-row { display: flex; gap: 15px; margin-bottom: 20px; align-items: flex-start; }
+    .step-num { width: 30px; height: 30px; background: #4A89FF; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0; }
+    .step-desc { font-size: 13px; color: #444; line-height: 1.5; margin-top: 4px; }
+    .step-desc b { color: #000; }
+
+    .ref-stat-grid { display: grid; grid-template-columns: 1fr; gap: 15px; } 
+    .rs-card { padding: 15px; border-radius: 20px; text-align: center; }
+    .rs-yellow { background: #FFF9C4; } .rs-green { background: #E8F5E9; }
+    .rs-title { font-size: 10px; font-weight: 700; text-transform: uppercase; margin-bottom: 5px; opacity: 0.7; }
+    .rs-val { font-size: 22px; font-weight: 800; margin-bottom: 5px; }
+    .rs-sub { font-size: 10px; opacity: 0.8; }
+    .text-yellow { color: #FBC02D; } .text-green { color: #2E7D32; }
+
+    /* PROFILE */
+    .profile-header-card {
+        background: white; border-radius: 25px; padding: 30px 20px;
+        text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.03); margin-bottom: 25px;
+    }
+    .p-avatar-box {
+        width: 90px; height: 90px; margin: 0 auto 15px; border-radius: 50%;
+        background: #E3F2FD; display: flex; align-items: center; justify-content: center;
+        border: 4px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .p-avatar-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+    
+    .p-name { font-size: 20px; font-weight: 700; color: #333; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .p-badge { color: #2196F3; font-size: 16px; }
+    .p-sub { color: #9E9E9E; font-size: 13px; margin-top: 5px; font-weight: 400; }
+
+    .profile-menu-box {
+        background: white; border-radius: 25px; padding: 10px 0;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.03); overflow: hidden;
+    }
+    
+    .menu-item {
+        display: flex; align-items: center; padding: 18px 25px;
+        border-bottom: 1px solid #F5F5F5; cursor: pointer; transition: background 0.2s;
+    }
+    .menu-item:last-child { border-bottom: none; }
+    .menu-item:active { background: #FAFAFA; }
+
+    .icon-box {
+        width: 40px; height: 40px; border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 18px; margin-right: 20px; flex-shrink: 0;
+    }
+    .ib-blue { background: #E3F2FD; color: #1976D2; }
+    .ib-red { background: #FFEBEE; color: #D32F2F; }
+
+    .mi-text { flex: 1; font-weight: 600; color: #333; font-size: 14px; }
+    .mi-arrow { color: #E0E0E0; font-size: 14px; }
+    .mi-version { color: #BDBDBD; font-size: 12px; }
+
+    /* Sub Page */
+    .sub-page {
+        display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: #F8F9FB; z-index: 2000; overflow-y: auto; padding-bottom: 50px;
+    }
+    .sub-header {
+        background: white; padding: 15px 20px; display: flex; align-items: center; gap: 15px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.02); position: sticky; top: 0;
+    }
+    .back-btn { font-size: 20px; color: #333; cursor: pointer; }
+    .sub-title { font-size: 18px; font-weight: 700; }
+    .sub-content { padding: 20px; }
+    
+    .info-row { background: white; padding: 15px; border-radius: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; }
+    .info-label { color: #888; font-size: 13px; }
+    .info-val { font-weight: 600; color: #333; }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    /* Bottom Nav */
+    .bottom-nav {
+        position: fixed; bottom: 0; left: 0; width: 100%;
+        background: white; padding: 10px 0; display: flex; justify-content: space-around;
+        border-top: 1px solid #f0f0f0; z-index: 100;
+    }
+    .nav-item { text-align: center; color: #999; font-size: 10px; width: 20%; cursor: pointer; }
+    .nav-item.active { color: var(--primary); }
+    .nav-item i { font-size: 20px; display: block; margin-bottom: 4px; }
+
+</style>
+</head>
+<body>
+
+    <!-- NEW SPLASH SCREEN -->
+    <div id="splash-screen">
+        <div class="splash-content">
+            <div class="splash-icon">
+                <i class="fas fa-wallet" style="color:#FFD700;"></i>
+            </div>
+            <div class="splash-title">Money Come</div>
+            <div class="loader-bar">
+                <div class="loader-fill"></div>
+            </div>
+            <p style="margin-top:10px; font-size:12px; opacity:0.8;">Loading Securely...</p>
+        </div>
+    </div>
+
+    <!-- AUTH SCREEN -->
+    <div id="auth-screen" style="display:none;"> <!-- Initially hidden, shown by JS -->
+        <h2 style="font-family: 'Lobster', cursive; color: white; font-size: 30px; margin-bottom: 20px;">Money Come</h2>
+        <div class="auth-card">
+            <div style="font-size: 28px; font-weight: 800; color: #007AFF; margin-bottom: 25px;">Welcome</div>
+            <div class="auth-tabs">
+                <div class="tab-btn active" onclick="switchAuth('login')" id="tab-login">Log In</div>
+                <div class="tab-btn" onclick="switchAuth('reg')" id="tab-reg">Sign Up</div>
+            </div>
+            <input type="number" id="auth-phone" class="input-box" placeholder="Enter Mobile Number">
+            <input type="password" id="auth-pass" class="input-box" placeholder="Enter Password">
+            <div id="reg-fields" style="display:none;">
+                <input type="password" id="auth-confirm" class="input-box" placeholder="Confirm Password">
+                <input type="text" id="auth-ref" class="input-box" placeholder="Referral Code (Optional)">
+            </div>
+            <button class="btn-main" onclick="handleAuth()" id="auth-btn">Log In</button>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTAINER -->
+    <div id="app-container">
+        
+        <!-- Top Bar -->
+        <div class="top-nav">
+            <div class="app-title">Money Come</div>
+            <i class="fas fa-ellipsis-v" style="color:#666;"></i>
+        </div>
+
+        <!-- 1. HOME -->
+        <div id="page-home" class="page-section active">
+            <div class="user-header">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" style="width:45px; border-radius:50%;">
+                    <div class="u-info">
+                        <h4>User <span id="home-user-id-short">...</span> <i class="fas fa-check-circle" style="color:#007AFF;"></i></h4>
+                        <p id="home-phone-display">@...</p>
+                    </div>
+                </div>
+                <div style="text-align:right;">
+                    <div style="color:#2ecc71; font-weight:800;"><span id="home-balance">0.00</span> BDT</div>
+                </div>
+            </div>
+
+            <div style="padding-bottom:15px;">
+                <h3 style="margin:0;">Welcome back!</h3>
+                <small style="color:#888;">Earn money daily!</small>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <small style="color:#666;"><i class="fas fa-dollar-sign" style="color:#2ecc71;"></i> USD Balance</small>
+                    <div class="sc-val"><span id="home-bal-2">0.00</span> <span style="font-size:12px">BDT</span></div>
+                </div>
+                <div class="stat-card" onclick="installAppBonus()" style="cursor:pointer; background:#FFF3E0;">
+                    <small style="color:#E65100;"><i class="fas fa-gift" style="color:#FF9800;"></i> Install Bonus</small>
+                    <div class="sc-val" style="color:#EF6C00;">+15 ৳</div>
+                    <div class="sc-sub" style="font-size:10px;">Click to Claim</div>
+                </div>
+
+                <div class="stat-card">
+                    <small style="color:#666;"><i class="fas fa-user-friends" style="color:#007AFF;"></i> Referrals</small>
+                    <div class="sc-val">0</div>
+                </div>
+                <div class="stat-card">
+                    <small style="color:#666;"><i class="fas fa-play-circle" style="color:#ff4757;"></i> Ads Viewed</small>
+                    <div class="sc-val" id="ads-viewed-count">0</div>
+                    <div class="sc-sub" style="color:#e67e22;">+0 today</div>
+                </div>
+            </div>
+
+            <div class="video-btn" onclick="watchVideoAd()">
+                <div style="display:flex; align-items:center; gap:15px;">
+                    <div style="background:rgba(255,255,255,0.2); width:45px; height:45px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px;">
+                        <i class="fas fa-play"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight:700; font-size:16px;">Watch Video</div>
+                        <div style="font-size:11px; opacity:0.9;">Earn 10 BDT per view (Max 10/day)</div>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-right"></i>
+            </div>
+
+            <div class="refer-banner">
+                <h3 style="margin:0;"><i class="fas fa-money-bill-wave" style="color:#FFD700;"></i> Refer & Earn</h3>
+                <p style="font-size:11px; margin-top:5px;">Invite friends and earn 11% commission.</p>
+            </div>
+        </div>
+
+ <!-- 2. EARN -->
+        <div id="page-earn" class="page-section">
+            <h3 style="margin-bottom:15px;">All Tasks (10+)</h3>
+            <div class="task-item"><div class="ti-left"><div class="ti-icon" style="background:#2ecc71;"><i class="fas fa-calendar-check"></i></div><div class="ti-info"><b>Daily Check-in</b><span>+5.00 BDT</span></div></div><button class="ti-btn" onclick="doTask(5)">Claim</button></div>
+            <div class="task-item"><div class="ti-left"><div class="ti-icon" style="background:#0088cc;"><i class="fab fa-telegram"></i></div><div class="ti-info"><b>Join Telegram</b><span>+10.00 BDT</span></div></div><button class="ti-btn" onclick="doTask(10)">Join</button></div>
+            <div class="task-item"><div class="ti-left"><div class="ti-icon" style="background:#ff9f43;"><i class="fas fa-globe"></i></div><div class="ti-info"><b>Visit Website</b><span>+3.00 BDT</span></div></div><button class="ti-btn" onclick="doTask(3)">Visit</button></div>
+            <div class="task-item"><div class="ti-left"><div class="ti-icon" style="background:#5f27cd;"><i class="fas fa-dharmachakra"></i></div><div class="ti-info"><b>Lucky Spin</b><span>Win Bonus</span></div></div><button class="ti-btn" onclick="doTask(5)">Spin</button></div>
+            <div class="task-item"><div class="ti-left"><div class="ti-icon" style="background:#ff6b6b;"><i class="fas fa-gamepad"></i></div><div class="ti-info"><b>Play Game</b><span>+15.00 BDT</span></div></div><button class="ti-btn" onclick="doTask(15)">Play</button></div>
+            <div class="task-item"><div class="ti-left"><div class="ti-icon" style="background:#3B3B98;"><i class="fab fa-facebook"></i></div><div class="ti-info"><b>Share Post</b><span>+5.00 BDT</span></div></div><button class="ti-btn" onclick="doTask(5)">Share</button></div>
+            <div class="task-item"><div class="ti-left"><div class="ti-icon" style="background:#1dd1a1;"><i class="fas fa-download"></i></div><div class="ti-info"><b>Install App</b><span>+25.00 BDT</span></div></div><button class="ti-btn" onclick="doTask(25)">Get</button></div>
+            <div class="task-item"><div class="ti-left"><div class="ti-icon" style="background:#ff9ff3;"><i class="fas fa-video"></i></div><div class="ti-info"><b>Watch Ad</b><span>+2.00 BDT</span></div></div><button class="ti-btn" onclick="doTask(2)">View</button></div>
+            <div class="task-item"><div class="ti-left"><div class="ti-icon" style="background:#576574;"><i class="fas fa-poll"></i></div><div class="ti-info"><b>Survey</b><span>+30.00 BDT</span></div></div><button class="ti-btn" onclick="doTask(30)">Start</button></div>
+            <div class="task-item"><div class="ti-left"><div class="ti-icon" style="background:#222f3e;"><i class="fas fa-star"></i></div><div class="ti-info"><b>Rate Us</b><span>+5.00 BDT</span></div></div><button class="ti-btn" onclick="doTask(5)">Rate</button></div>
+        </div>
+
+        <!-- 3. WALLET -->
+        <div id="page-wallet" class="page-section">
+            <h2 style="margin: 0 0 20px 0;">Withdraw</h2>
+            <div class="wallet-container">
+                <div class="w-tabs">
+                    <div class="w-tab active" onclick="switchWTab(this)">Withdraw BDT</div>
+                    <div class="w-tab" onclick="switchWTab(this)">Withdraw BTTC</div>
+                </div>
+                <p style="font-size:14px; color:#666; margin-bottom:15px;">Choose your withdraw method:</p>
+                <div class="method-grid">
+                    <div class="method-card" onclick="selectMethod(this, 'bKash')">
+                        <div class="m-icon bkash-bg"><i class="fas fa-paper-plane"></i></div>
+                        <div style="font-weight:700; font-size:14px;">bKash</div>
+                        <div style="font-size:11px; color:#888;">Min: 500 BDT</div>
+                    </div>
+                    <div class="method-card" onclick="selectMethod(this, 'Nagad')">
+                        <div class="m-icon nagad-bg"><i class="fas fa-mobile-alt"></i></div>
+                        <div style="font-weight:700; font-size:14px;">Nagad</div>
+                        <div style="font-size:11px; color:#888;">Min: 500 BDT</div>
+                    </div>
+                </div>
+                
+                <div class="method-card" onclick="selectMethod(this, 'Rocket')" style="width:50%; margin-bottom:25px;">
+                    <div class="m-icon rocket-bg"><i class="fas fa-rocket"></i></div>
+                    <div style="font-weight:700; font-size:14px;">Rocket</div>
+                    <div style="font-size:11px; color:#888;">Min: 500 BDT</div>
+                </div>
+
+                <label class="input-label" id="wallet-label">Nagad Number</label>
+                <input type="number" class="wallet-input" id="withdraw-number" placeholder="Enter number">
+                <label class="input-label">Amount (BDT)</label>
+                <input type="number" class="wallet-input" id="withdraw-amount" placeholder="Enter amount">
+                <button class="confirm-btn" onclick="submitWithdraw()">Confirm Withdraw</button>
+            </div>
+        </div>
+
+        <!-- 4. REFER -->
+        <div id="page-refer" class="page-section">
+            <div class="ref-header-banner">
+                <h2 style="margin:0 0 5px 0;">Refer & Earn 💸</h2>
+                <p style="font-size:12px; margin:0; opacity:0.9;">Invite your friends and earn 11% commission on every successful referral.</p>
+                <div class="ref-bg-circle"></div>
+            </div>
+            <div class="ref-card-white">
+                <div style="text-align:center; font-size:13px; color:#555; margin-bottom:10px;">Your unique referral link</div>
+                <div class="ref-link-wrapper">
+                    <input type="text" id="ref-link-input" class="ref-input" value="https://moneycome.app?ref=..." readonly>
+                    <button class="btn-copy" onclick="copyRef()">Copy</button>
+                </div>
+                <div class="social-share-grid">
+                    <button class="s-btn s-wa" onclick="shareSocial('wa')">WhatsApp</button>
+                    <button class="s-btn s-tg" onclick="shareSocial('tg')">Telegram</button>
+                    <button class="s-btn s-fb" onclick="shareSocial('fb')">Facebook</button>
+                </div>
+            </div>
+            <h3 style="margin:0 0 15px 0; display:flex; align-items:center; gap:8px;">🚀 How it Works</h3>
+            <div class="step-list">
+                <div class="step-row">
+                    <div class="step-num">1</div>
+                    <div class="step-desc"><b>Share your referral link</b> with your friends.</div>
+                </div>
+                <div class="step-row">
+                    <div class="step-num">2</div>
+                    <div class="step-desc">Your friend <b>signs up</b> using your link.</div>
+                </div>
+                <div class="step-row">
+                    <div class="step-num">3</div>
+                    <div class="step-desc">You earn <b>11% commission</b> from their earnings.</div>
+                </div>
+            </div>
+            <div class="ref-stat-grid">
+                <div class="rs-card rs-green">
+                    <div class="rs-title text-green">TODAY BDT</div>
+                    <div class="rs-val text-green">0.00 BDT</div>
+                    <div class="rs-sub text-green">Currency earned today</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. PROFILE -->
+        <div id="page-profile" class="page-section">
+            
+            <div class="profile-header-card">
+                <div class="p-avatar-box">
+                    <img src="https://cdn-icons-png.flaticon.com/512/4140/4140048.png" class="p-avatar-img">
+                </div>
+                <div class="p-name">
+                    User <span id="profile-user-id">...</span> 
+                    <i class="fas fa-check-circle p-badge"></i>
+                </div>
+                <div class="p-sub">Premium Member</div>
+            </div>
+
+            <div class="profile-menu-box">
+                <div class="menu-item" onclick="openProfileSub('account')">
+                    <div class="icon-box ib-blue"><i class="fas fa-user-cog"></i></div>
+                    <div class="mi-text">Account Info</div>
+                    <i class="fas fa-chevron-right mi-arrow"></i>
+                </div>
+                <div class="menu-item" onclick="openProfileSub('history')">
+                    <div class="icon-box ib-blue"><i class="fas fa-history"></i></div>
+                    <div class="mi-text">Task History</div>
+                    <i class="fas fa-chevron-right mi-arrow"></i>
+                </div>
+                <div class="menu-item" onclick="openProfileSub('community')">
+                    <div class="icon-box ib-blue"><i class="fab fa-telegram-plane"></i></div>
+                    <div class="mi-text">Join Community</div>
+                    <i class="fas fa-chevron-right mi-arrow"></i>
+                </div>
+                <div class="menu-item" onclick="openProfileSub('privacy')">
+                    <div class="icon-box ib-blue"><i class="fas fa-shield-alt"></i></div>
+                    <div class="mi-text">Privacy Policy</div>
+                    <i class="fas fa-chevron-right mi-arrow"></i>
+                </div>
+                <div class="menu-item">
+                    <div class="icon-box ib-blue"><i class="fas fa-info-circle"></i></div>
+                    <div class="mi-text">App Version</div>
+                    <div class="mi-version">v1.0.2</div>
+                </div>
+                <div class="menu-item" onclick="logout()">
+                    <div class="icon-box ib-red"><i class="fas fa-sign-out-alt"></i></div>
+                    <div class="mi-text" style="color:#D32F2F;">Log Out</div>
+                    <i class="fas fa-chevron-right mi-arrow"></i>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- SUB PAGES -->
+    <div id="sub-account" class="sub-page">
+        <div class="sub-header">
+            <i class="fas fa-arrow-left back-btn" onclick="closeProfileSub()"></i>
+            <div class="sub-title">Account Info</div>
+        </div>
+        <div class="sub-content">
+            <div class="info-row"><span class="info-label">User ID</span><span class="info-val" id="acc-uid">...</span></div>
+            <div class="info-row"><span class="info-label">Phone</span><span class="info-val" id="acc-phone">...</span></div>
+            <div class="info-row"><span class="info-label">Current Balance</span><span class="info-val"><span id="acc-bal">0</span> BDT</span></div>
+            <div class="info-row"><span class="info-label">Membership</span><span class="info-val" style="color:#007AFF;">Premium</span></div>
+            <div class="info-row"><span class="info-label">Status</span><span class="info-val" style="color:green;">Active</span></div>
+        </div>
+    </div>
+
+    <div id="sub-history" class="sub-page">
+        <div class="sub-header">
+            <i class="fas fa-arrow-left back-btn" onclick="closeProfileSub()"></i>
+            <div class="sub-title">Task History</div>
+        </div>
+        <div class="sub-content">
+            <div style="text-align:center; padding:20px; color:#888;">No history found.</div>
+        </div>
+    </div>
+
+    <div id="sub-privacy" class="sub-page">
+        <div class="sub-header">
+            <i class="fas fa-arrow-left back-btn" onclick="closeProfileSub()"></i>
+            <div class="sub-title">Privacy Policy</div>
+        </div>
+        <div class="sub-content" style="background:white; padding:20px; line-height:1.6; font-size:13px; color:#555;">
+            <h4 style="margin-top:0;">1. Data Collection</h4>
+            <p>We collect your phone number and device ID to prevent fraud and manage your account balance.</p>
+            <h4>2. Payments</h4>
+            <p>Withdrawals are processed within 24 hours via bKash or Nagad.</p>
+            <h4>3. Security</h4>
+            <p>Your data is encrypted and secure with us.</p>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <div class="bottom-nav" id="bottomNav" style="display:none;">
+        <div class="nav-item active" onclick="navTo('home', this)"><i class="fas fa-home"></i>Home</div>
+        <div class="nav-item" onclick="navTo('earn', this)"><i class="fas fa-dollar-sign"></i>Earn</div>
+        <div class="nav-item" onclick="navTo('wallet', this)"><i class="fas fa-wallet"></i>Wallet</div>
+        <div class="nav-item" onclick="navTo('refer', this)"><i class="fas fa-gift"></i>Refer</div>
+        <div class="nav-item" onclick="navTo('profile', this)"><i class="fas fa-user"></i>Profile</div>
+    </div>
+
+    <!-- SCRIPT -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script>
+        const firebaseConfig = {
+          apiKey: "AIzaSyBMeK8jjYVbN6AZ82M8aYh3JTKV236fU8E",
+          authDomain: "money-come-5a3ed.firebaseapp.com",
+          databaseURL: "https://money-come-5a3ed-default-rtdb.firebaseio.com",
+          projectId: "money-come-5a3ed",
+          storageBucket: "money-come-5a3ed.firebasestorage.app",
+          messagingSenderId: "645746015584",
+          appId: "1:645746015584:web:2e527691c6c62b22a57205",
+          measurementId: "G-96FGTQ738L"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        let isLogin = true;
+        let selectedMethod = "bKash";
+        let userBalance = 0;
+        let currentAdsViewed = 0;
+        let lastAdDate = "";
+
+        // AUTH & AUTO REFER
+        window.onload = function() {
+            // --- SPLASH SCREEN LOGIC (ADDED) ---
+            setTimeout(() => {
+                const splash = document.getElementById('splash-screen');
+                // Slide up animation
+                splash.style.transform = 'translateY(-100%)';
+                
+                // Show Login Screen (if not logged in)
+                setTimeout(() => {
+                    splash.style.display = 'none';
+                    // If not logged in, show auth screen explicitly
+                    if(!localStorage.getItem('moneycome_user')) {
+                         document.getElementById('auth-screen').style.display = 'flex';
+                    }
+                }, 500); 
+            }, 3000); // 3 Seconds Splash Duration
+
+            // Existing Login Logic
+            if(localStorage.getItem('moneycome_user')) {
+                // If logged in, wait for splash then show home
+                 setTimeout(() => {
+                    loginSuccess(localStorage.getItem('moneycome_user'));
+                 }, 3000);
+            }
+            
+            const urlParams = new URLSearchParams(window.location.search);
+            let refCode = urlParams.get('ref');
+            
+            if(!refCode) {
+                refCode = Math.floor(100000 + Math.random() * 900000);
+            }
+
+            const refField = document.getElementById('auth-ref');
+            if(refField) {
+                refField.value = refCode;
+                if(urlParams.get('ref')) {
+                    refField.readOnly = true;
+                }
+            }
+
+            if(urlParams.get('ref')) {
+                switchAuth('reg');
+            }
+        };
+
+        function switchAuth(mode) {
+            isLogin = (mode === 'login');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            if(isLogin) {
+                document.getElementById('tab-login').classList.add('active');
+                document.getElementById('reg-fields').style.display = 'none';
+                document.getElementById('auth-btn').innerText = 'Log In';
+            } else {
+                document.getElementById('tab-reg').classList.add('active');
+                document.getElementById('reg-fields').style.display = 'block';
+                document.getElementById('auth-btn').innerText = 'Register';
+                
+                const refField = document.getElementById('auth-ref');
+                if(!refField.value) {
+                    refField.value = Math.floor(100000 + Math.random() * 900000);
+                }
+            }
+        }
+
+        function handleAuth() {
+            const phone = document.getElementById('auth-phone').value;
+            const pass = document.getElementById('auth-pass').value;
+            if(!phone || !pass) return alert("Fill all fields");
+            
+            const uid = phone.replace(/[.#$[\]@]/g, "_");
+            const ref = db.ref('users_mc_final/' + uid);
+
+            if(isLogin) {
+                ref.once('value', snap => {
+                    if(snap.exists() && snap.val().pass === pass) loginSuccess(uid);
+                    else alert("Invalid Credentials");
+                });
+            } else {
+                const conf = document.getElementById('auth-confirm').value;
+                if(pass !== conf) return alert("Passwords mismatch");
+
+                ref.once('value', snap => {
+                    if(snap.exists()) alert("User exists");
+                    else {
+                        ref.set({
+                            phone: phone, 
+                            pass: pass, 
+                            balance: 20, 
+                            adsViewed: 0,
+                            lastAdDate: "",
+                            joined: new Date().toDateString()
+                        }).then(() => loginSuccess(uid));
+                    }
+                });
+            }
+        }
+
+        function loginSuccess(uid) {
+            localStorage.setItem('moneycome_user', uid);
+            document.getElementById('auth-screen').style.display = 'none';
+            document.getElementById('app-container').style.display = 'flex';
+            document.getElementById('bottomNav').style.display = 'flex';
+            loadUserData(uid);
+        }
+
+        function loadUserData(uid) {
+            const link = "https://moneycome.app?ref=" + uid;
+            document.getElementById('ref-link-input').value = link;
+
+            db.ref('users_mc_final/' + uid).on('value', snap => {
+                const val = snap.val();
+                if(val) {
+                    userBalance = val.balance || 0;
+                    currentAdsViewed = val.adsViewed || 0;
+                    lastAdDate = val.lastAdDate || "";
+
+                    const today = new Date().toDateString();
+                    if(lastAdDate !== today) {
+                        currentAdsViewed = 0;
+                        db.ref('users_mc_final/' + uid).update({ adsViewed: 0, lastAdDate: today });
+                    }
+
+                    document.getElementById('home-balance').innerText = userBalance.toFixed(2);
+                    document.getElementById('home-bal-2').innerText = userBalance.toFixed(2);
+                    document.getElementById('ads-viewed-count').innerText = currentAdsViewed;
+                    document.getElementById('home-user-id-short').innerText = uid.substr(-4);
+                    document.getElementById('home-phone-display').innerText = "@" + uid;
+                    
+                    document.getElementById('profile-user-id').innerText = uid.substr(-4);
+                    document.getElementById('acc-uid').innerText = uid;
+                    document.getElementById('acc-phone').innerText = val.phone || uid;
+                    document.getElementById('acc-bal').innerText = userBalance.toFixed(2);
+                }
+            });
+        }
+
+        function installAppBonus() {
+            if(confirm("Download our Partner App to get 15 BDT Bonus?")) {
+                window.open("https://play.google.com/store/apps", "_blank"); 
+                setTimeout(() => {
+                    doTask(15);
+                }, 5000); 
+            }
+        }
+
+        function watchVideoAd() {
+            if(currentAdsViewed >= 10) {
+                alert("Daily limit reached! Come back tomorrow.");
+                return;
+            }
+
+            alert("Video Ad Loading... (Wait 3 seconds)");
+            setTimeout(() => {
+                const uid = localStorage.getItem('moneycome_user');
+                const today = new Date().toDateString();
+                
+                db.ref('users_mc_final/' + uid).update({
+                    balance: userBalance + 10,
+                    adsViewed: currentAdsViewed + 1,
+                    lastAdDate: today
+                });
+                alert("Ad Watched! Earned 10 BDT.");
+            }, 3000);
+        }
+
+        function doTask(amount) {
+            const uid = localStorage.getItem('moneycome_user');
+            db.ref('users_mc_final/' + uid).update({
+                balance: userBalance + amount
+            });
+            alert(`Task Completed! Added ${amount} BDT.`);
+        }
+
+        function navTo(page, btn) {
+            document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-' + page).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            closeProfileSub(); 
+        }
+
+        function switchWTab(tab) {
+            document.querySelectorAll('.w-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+        }
+
+        function selectMethod(card, method) {
+            document.querySelectorAll('.method-card').forEach(c => c.classList.remove('active'));
+            card.classList.add('active');
+            selectedMethod = method;
+            document.getElementById('wallet-label').innerText = method + " Number";
+        }
+
+        function submitWithdraw() {
+            const uid = localStorage.getItem('moneycome_user');
+            const number = document.getElementById('withdraw-number').value;
+            const amount = document.getElementById('withdraw-amount').value;
+
+            if(!number || !amount) return alert("Please fill details");
+            if(amount < 500) return alert("Minimum 500 BDT");
+
+            db.ref('withdrawals').push().set({
+                userId: uid,
+                method: selectedMethod,
+                number: number,
+                amount: amount,
+                status: 'pending',
+                time: new Date().toISOString()
+            }).then(() => {
+                alert("উইথড্র রিকোয়েস্ট সফল হয়েছে! আগামী ২৪ ঘন্টার মধ্যে পেমেন্ট দেওয়া হবে।");
+                document.getElementById('withdraw-amount').value = "";
+            });
+        }
+
+        function copyRef() {
+            const linkInput = document.getElementById('ref-link-input');
+            linkInput.select();
+            linkInput.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(linkInput.value);
+            alert("Link Copied!");
+        }
+        
+        function shareSocial(platform) {
+            const link = document.getElementById('ref-link-input').value;
+            const txt = "Join Money Come and earn money! " + link;
+            if(platform === 'wa') window.open("https://wa.me/?text=" + encodeURIComponent(txt));
+            if(platform === 'tg') window.open("https://t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent("Join Now"));
+            if(platform === 'fb') window.open("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(link));
+        }
+
+        function openProfileSub(type) {
+            if(type === 'community') {
+                window.open('https://t.me/mkmnninng456', '_blank');
+                return;
+            }
+            if(type === 'account') document.getElementById('sub-account').style.display = 'block';
+            if(type === 'history') document.getElementById('sub-history').style.display = 'block';
+            if(type === 'privacy') document.getElementById('sub-privacy').style.display = 'block';
+        }
+
+        function closeProfileSub() {
+            document.querySelectorAll('.sub-page').forEach(p => p.style.display = 'none');
+        }
+
+        function logout() {
+            localStorage.removeItem('moneycome_user');
+            location.reload();
+        }
+    </script>
+</body>
+          </html>
